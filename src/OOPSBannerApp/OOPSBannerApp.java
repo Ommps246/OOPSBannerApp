@@ -1,18 +1,20 @@
 package OOPSBannerApp;
 
 public class OOPSBannerApp {
-
     public static void main(String[] args) {
-        String[] row1 = {
-                "*****     *****     *****     *****",
-                "*   *     *   *     *   *    **    ",
-                "*   *     *   *     *****   ** ",
-                "*   *     *   *     *         *****",
-                "*   *     *   *     *              **",
-                "*****     *****     *         *****"
-        };
+        // Store each row as a string in an array
+        String[] rows = new String[5];
 
-        // Print using String.join() with newline as delimiter
-        System.out.println(String.join("\n", row1));
+        rows[0] = "*****     *****     *****     *****";
+        rows[1] = "*   *     *   *     *   *    **   ";
+        rows[2] = "*   *     *   *     *****     *****";
+        rows[3] = "*   *     *   *     *              **";
+        rows[4] = "*****     *****     *         *****";
+
+        // Print using for loop
+        for (int i = 0; i < rows.length; i++) {
+            System.out.println(rows[i]);
+        }
     }
 }
+
