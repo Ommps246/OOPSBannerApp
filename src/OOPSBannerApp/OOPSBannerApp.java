@@ -1,140 +1,176 @@
 package OOPSBannerApp;
 
-import java.util.HashMap;
-import java.util.Map;
-
 public class OOPSBannerApp {
 
     public static void main(String[] args) {
 
         System.out.println("========================================");
-        System.out.println("   OOPS BANNER - UC8 HASHMAP IMPLEMENTATION");
+        System.out.println("   OOPS BANNER - UC7 OOP IMPLEMENTATION");
         System.out.println("========================================\n");
 
-        // Initialize the HashMap with character patterns
-        Map<Character, String[]> patternMap = createPatternMap();
-
         // Display available characters
-        System.out.print("Available characters: ");
-        for (Character ch : patternMap.keySet()) {
-            System.out.print(ch + " ");
-        }
-        System.out.println();
+        CharacterPatternMap.displayAvailableCharacters();
 
-        // Build OOPS word using HashMap lookup (returns String[][])
-        String[][] oopsPatterns = buildWordPatterns("OOPS", patternMap);
+        // Build OOPS banner using CharacterPatternMap
+        String[] banner = CharacterPatternMap.buildWord("OOPS");
 
-        // Render the banner using StringBuilder
-        String[] banner = renderBanner(oopsPatterns);
-
-        // Display the final banner
-        System.out.println("\n--- OUTPUT ---\n");
+        // Render the banner using enhanced for loop
+        System.out.println("\n--- OOPS BANNER OUTPUT ---\n");
 
         for (String line : banner) {
             System.out.println(line);
         }
 
         System.out.println("\n========================================");
-        System.out.println("   UC8 KEY CONCEPTS");
+        System.out.println("   UC7 KEY CONCEPTS");
         System.out.println("========================================");
-        System.out.println("✓ HashMap: Character to Pattern mapping");
-        System.out.println("✓ Easy lookup: patternMap.get('O')");
-        System.out.println("✓ Reusability: Centralized pattern storage");
-        System.out.println("✓ StringBuilder in nested loops");
-        System.out.println("✓ Maintainability & Scalability");
+        System.out.println("✓ Static Inner Class: CharacterPatternMap");
+        System.out.println("✓ Encapsulation: character + pattern");
+        System.out.println("✓ Constructor, Getters, StringBuilder");
+        System.out.println("✓ Single Responsibility Principle");
+        System.out.println("✓ Abstraction & Reusability");
 
     }
 
     // ============================================
-    // HASHMAP CREATION METHOD
-    // Centralized pattern storage using HashMap
+    // INNER CLASS 1: CharacterPattern
+    // Encapsulates character data and its pattern
     // ============================================
 
-    public static Map<Character, String[]> createPatternMap() {
+    /**
+     * Represents a single character with its ASCII art pattern
+     * Encapsulates: character, pattern array
+     */
+    public static class CharacterPattern {
 
-        Map<Character, String[]> patternMap = new HashMap<>();
+        private char character;
+        private String[] pattern;
 
-        // Pattern for 'O'
-        patternMap.put('O', new String[] {
-                "*****",
-                "*   *",
-                "*   *",
-                "*   *",
-                "*****"
-        });
-
-        // Pattern for 'P'
-        patternMap.put('P', new String[] {
-                "*****",
-                "*   *",
-                "*****",
-                "*    ",
-                "*    "
-        });
-
-        // Pattern for 'S'
-        patternMap.put('S', new String[] {
-                " *** ",
-                "*   *",
-                "**** ",
-                "    *",
-                "**** "
-        });
-
-        return patternMap;
-    }
-
-    // ============================================
-    // BUILD WORD PATTERNS METHOD
-    // Returns String[][] (array of pattern arrays)
-    // ============================================
-
-    public static String[][] buildWordPatterns(String word, Map<Character, String[]> patternMap) {
-
-        // Changed from String[] to String[][] to hold pattern arrays
-        String[][] patterns = new String[word.length()][5];
-
-        // HashMap lookup for each character
-        for (int i = 0; i < word.length(); i++) {
-            char ch = word.charAt(i);
-            if (patternMap.containsKey(ch)) {
-                patterns[i] = patternMap.get(ch);  // Get the String[] directly
-            }
+        // Constructor - initializes character and pattern
+        public CharacterPattern(char character, String[] pattern) {
+            this.character = character;
+            this.pattern = pattern;
         }
 
-        return patterns;
+        // Getter for character
+        public char getCharacter() {
+            return character;
+        }
+
+        // Getter for full pattern
+        public String[] getPattern() {
+            return pattern;
+        }
+
+        // Get specific row from pattern
+        public String getRow(int rowIndex) {
+            return pattern[rowIndex];
+        }
+
+        // Get pattern height
+        public int getHeight() {
+            return pattern.length;
+        }
+
+        @Override
+        public String toString() {
+            return "CharacterPattern [character=" + character + ", pattern="
+                    + String.join(", ", pattern) + "]";
+        }
     }
 
     // ============================================
-    // RENDER BANNER METHOD
-    // Uses StringBuilder within nested loops
+    // INNER CLASS 2: CharacterPatternMap
+    // Stores and manages character-pattern mappings
     // ============================================
 
-    public static String[] renderBanner(String[][] patterns) {
+    /**
+     * Static inner class that stores mappings of characters
+     * to their ASCII art patterns
+     */
+    public static class CharacterPatternMap {
 
-        int rows = 5;
-        String[] banner = new String[rows];
+        // Private static array - encapsulated pattern storage
+        private static final CharacterPattern[] patterns = {
+                new CharacterPattern('O', new String[] {
+                        "*****",
+                        "*   *",
+                        "*   *",
+                        "*   *",
+                        "*****"
+                }),
+                new CharacterPattern('P', new String[] {
+                        "*****",
+                        "*   *",
+                        "*****",
+                        "*",
+                        "*"
+                }),
+                new CharacterPattern('S', new String[] {
+                        " *** ",
+                        "*   *",
+                        "   * ",
+                        "*   *",
+                        " *** "
+                })
+        };
 
-        // Outer loop: iterate through each row
-        for (int row = 0; row < rows; row++) {
-
-            // StringBuilder for efficient string concatenation
-            StringBuilder sb = new StringBuilder();
-
-            // Inner loop: combine each pattern's row
-            for (int i = 0; i < patterns.length; i++) {
-
-                sb.append(patterns[i][row]);
-
-                // Add spacing between letters (except after last)
-                if (i < patterns.length - 1) {
-                    sb.append("  ");
+        // Static getter - retrieves pattern for a character
+        public static CharacterPattern getPattern(char ch) {
+            for (CharacterPattern cp : patterns) {
+                if (cp.getCharacter() == ch) {
+                    return cp;
                 }
             }
-
-            banner[row] = sb.toString();
+            return null;
         }
 
-        return banner;
+        // Static method to build word from character patterns
+        public static String[] buildWord(String word) {
+            CharacterPattern[] charPatterns = new CharacterPattern[word.length()];
+
+            // Convert each character to its pattern
+            for (int i = 0; i < word.length(); i++) {
+                charPatterns[i] = getPattern(word.charAt(i));
+            }
+
+            // Use StringBuilder for efficient string concatenation
+            return buildBanner(charPatterns);
+        }
+
+        // Static helper method - builds banner from patterns
+        private static String[] buildBanner(CharacterPattern[] charPatterns) {
+            int height = 5; // All patterns have 5 rows
+            String[] banner = new String[height];
+
+            for (int row = 0; row < height; row++) {
+                StringBuilder sb = new StringBuilder();
+
+                for (int i = 0; i < charPatterns.length; i++) {
+                    if (charPatterns[i] != null) {
+                        sb.append(charPatterns[i].getRow(row));
+                    }
+
+                    // Add spacing between characters
+                    if (i < charPatterns.length - 1) {
+                        sb.append("     ");
+                    }
+                }
+
+                banner[row] = sb.toString();
+            }
+
+            return banner;
+        }
+
+        // Display available characters
+        public static void displayAvailableCharacters() {
+            System.out.print("Available characters in library: ");
+            for (CharacterPattern cp : patterns) {
+                System.out.print(cp.getCharacter() + " ");
+            }
+            System.out.println();
+        }
     }
+
 }
